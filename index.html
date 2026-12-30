@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSC CSE History PYQs (2015–2026) — Offline Quiz PWA</title>
+  <meta name="description" content="Installable offline quiz app for UPSC CSE History Previous Years' Questions (2015–2026) from PMF IAS." />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="History PYQs" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#f8f6f1',
+            ink: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Editorial paper & scrollbar polish */
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="bg-[#f8f6f1] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- App Root -->
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#f8f6f1]/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-700 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+            PYQ
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">UPSC CSE History PYQs</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                2015–2026
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">PMF IAS Year-wise Bank • Offline PWA</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- Online/Offline badge -->
+          <span id="netBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="netText">Online</span>
+          </span>
+
+          <!-- Install button (shown if beforeinstallprompt fires or via guide) -->
+          <button id="installBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-700 hover:bg-indigo-800 text-white transition">
+            Install App
+          </button>
+
+          <!-- Guide button -->
+          <button id="guideBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+            Offline Guide
+          </button>
+
+          <!-- Backup/Restore -->
+          <button id="backupBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+            Backup
+          </button>
+
+          <!-- Dark Mode -->
+          <button id="themeBtn" type="button" aria-label="Toggle dark mode" class="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+        <div id="masterProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Navigation & Filter Bar -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 border-t border-slate-200/70 dark:border-slate-800/70">
+        <!-- Mode Switcher -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar" aria-label="Study modes">
+          <button data-mode="practice" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">Practice</button>
+          <button data-mode="exam" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">Prelims Exam</button>
+          <button data-mode="mistakes" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">Mistake Notebook</button>
+          <button data-mode="revision" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">Revision Sheet</button>
+        </nav>
+
+        <!-- Filters -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="yearFilter" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+            <option value="ALL">All Years (2015–2026)</option>
+          </select>
+
+          <select id="themeFilter" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+            <option value="ALL">All Themes</option>
+            <option value="Ancient">Ancient</option>
+            <option value="Medieval">Medieval</option>
+            <option value="Modern">Modern</option>
+            <option value="Art & Culture">Art & Culture</option>
+          </select>
+
+          <select id="statusFilter" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+            <option value="ALL">All Status</option>
+            <option value="UNATTEMPTED">Unattempted</option>
+            <option value="BOOKMARKED">Bookmarked</option>
+            <option value="INCORRECT">Incorrect / Retry</option>
+            <option value="CORRECT">Correct</option>
+          </select>
+
+          <span id="filterCount" class="text-xs font-medium text-slate-600 dark:text-slate-400 px-1">0 Qs</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Strip -->
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500">Total Bank</div>
+          <div id="statTotal" class="text-lg font-bold mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500">Attempted</div>
+          <div id="statAttempted" class="text-lg font-bold mt-0.5 text-indigo-600 dark:text-indigo-400">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500">Accuracy</div>
+          <div id="statAccuracy" class="text-lg font-bold mt-0.5 text-emerald-600 dark:text-emerald-400">0%</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500">Bookmarks</div>
+          <div id="statBookmarks" class="text-lg font-bold mt-0.5 text-amber-600 dark:text-amber-400">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 col-span-2 sm:col-span-1">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500">Mistake Queue</div>
+          <div id="statMistakes" class="text-lg font-bold mt-0.5 text-rose-600 dark:text-rose-400">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1">
+      <!-- Practice / Mistakes View -->
+      <div id="viewPractice" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 space-y-4">
+          <div id="questionCard" class="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold">Question Navigator</h2>
+              <button id="shuffleBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Shuffle</button>
+            </div>
+            <div id="paletteGrid" class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-7 gap-1.5 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
+            <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span>Correct</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span>Incorrect</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span>Bookmarked</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-600"></span>Current</span>
+            </div>
+          </div>
+
+          <div id="mistakeControls" class="hidden p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900">
+            <h3 class="text-sm font-bold text-rose-900 dark:text-rose-200">Spaced Review Controls</h3>
+            <p class="text-xs text-rose-700 dark:text-rose-300 mt-1">Questions you missed or bookmarked appear here for targeted revision.</p>
+            <button id="clearMasteredBtn" type="button" class="mt-3 w-full px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+              Clear Mastered (Correctly Answered)
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Prelims Exam Simulation View -->
+      <div id="viewExam" class="hidden space-y-5">
+        <div id="examSetup" class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-2xl mx-auto space-y-4">
+          <h2 class="text-xl font-bold">UPSC Prelims Simulation Mode</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Standard UPSC marking: <strong>+2.00</strong> for correct, <strong>-0.66</strong> for incorrect (toggleable). Uses your current Year/Theme filters.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Questions</label>
+              <select id="examCount" class="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                <option value="15">15 Qs</option>
+                <option value="25" selected>25 Qs</option>
+                <option value="50">50 Qs</option>
+                <option value="100">100 Qs</option>
+                <option value="ALL">All Filtered</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Time (minutes)</label>
+              <input id="examMinutes" type="number" min="5" max="180" value="30" class="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+            </div>
+            <div class="flex items-end">
+              <label class="inline-flex items-center gap-2 text-sm font-medium pb-2">
+                <input id="examNegMarking" type="checkbox" checked class="rounded text-indigo-600" />
+                Negative Marking (-0.66)
+              </label>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 pt-2">
+            <button id="startExamBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white transition">
+              Start Simulation
+            </button>
+          </div>
+
+          <div id="examHistoryBox" class="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Recent Test History</h3>
+            <div id="examHistoryList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <div id="examRunner" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-sm font-bold">Timer: <span id="examTimer" class="font-mono text-indigo-600 dark:text-indigo-400">30:00</span></div>
+              <button id="submitExamBtn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+                Submit Test
+              </button>
+            </div>
+            <div id="examQuestionCard" class="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></div>
+          </div>
+          <aside class="lg:col-span-4">
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <h3 class="text-sm font-bold mb-3">Exam Palette</h3>
+              <div id="examPalette" class="grid grid-cols-8 gap-1.5"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div id="examReport" class="hidden p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5"></div>
+      </div>
+
+      <!-- Revision Sheet View -->
+      <div id="viewRevision" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div>
+            <h2 class="text-base font-bold">Quick Revision Sheet</h2>
+            <p class="text-xs text-slate-500">Scan questions, answers, and your personal notes offline.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="revisionSearch" type="search" placeholder="Search keywords, rulers, acts..." class="px-3 py-1.5 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 w-full sm:w-64" />
+            <button id="toggleAllAnswersBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 whitespace-nowrap">
+              Hide/Show Answers
+            </button>
+          </div>
+        </div>
+        <div id="revisionList" class="space-y-3"></div>
+      </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Offline & Install Guide Modal -->
+    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold">Offline & Install Guide</h3>
+          <button type="button" data-close="guideModal" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+        </div>
+        <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+          <p><strong>1. Chrome / Edge (Android & Desktop):</strong> Open via HTTP/HTTPS (or localhost), click <em>Install App</em> in the header or the browser address bar install icon.</p>
+          <p><strong>2. Safari (iPhone / iPad):</strong> Tap <em>Share</em> &rarr; <em>Add to Home Screen</em>.</p>
+          <p><strong>3. Service Worker Requirement:</strong> Browsers block Service Workers on <code>file://</code>. To enable full offline asset caching, serve this single HTML file locally:
+            <code class="block mt-1.5 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono">python3 -m http.server 8080</code>
+            <code class="block mt-1 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono">npx serve .</code>
+          </p>
+          <p><strong>4. Data Persistence:</strong> All progress, bookmarks, notes, mistakes, and exam history are stored in <code>localStorage</code>. Use <strong>Backup</strong> to export/import JSON across devices.</p>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" data-close="guideModal" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-700 text-white">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backup Modal -->
+    <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold">Backup & Restore Progress</h3>
+          <button type="button" data-close="backupModal" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportJsonBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-700 text-white">Download JSON Backup</button>
+          <label class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 cursor-pointer">
+            Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button id="resetProgressBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-rose-600 border border-rose-200 dark:border-rose-900 ml-auto">
+            Reset All
+          </button>
+        </div>
+        <textarea id="backupJsonArea" rows="6" class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" placeholder="JSON backup preview or paste JSON to restore..."></textarea>
+        <div class="flex items-center justify-between">
+          <span id="backupStatus" class="text-xs text-emerald-600 dark:text-emerald-400"></span>
+          <button id="applyJsonTextBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white">Restore from Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED QUESTION BANK (UPSC CSE History PYQs 2015–2026)
+    // =========================================================================
+    const QUESTIONS = [
+      // --- 2026 ---
+      { id: '2026-1', year: 2026, theme: 'Modern', q: 'The artificially fixed rupee-sterling exchange rate prescribed by the Hilton-Young Commission (1926) was adopted by the British Government for which one of the following reasons?', statements: [], options: { a: 'Aiding the flow of remittances from India and maintaining India\'s creditworthiness', b: 'Providing support to Indian importers', c: 'Encouraging export of cotton produce from India', d: 'Preventing depreciation of the Rupee in terms of gold' }, answer: 'a' },
+      { id: '2026-2', year: 2026, theme: 'Ancient', q: 'Consider the following statements:', statements: ['I. Pali texts contain the first definite references to coins, e.g., kahapana, nikkha, kamsa, and kakanika.', 'II. The literary evidence from Pali texts is corroborated by archaeological evidence of punch-marked coins from many sites, most of them made of silver.', 'Associated with: 1. Emergence of urban life, 2. Transition to a money economy.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'c' },
+      { id: '2026-3', year: 2026, theme: 'Art & Culture', q: 'Among the four main forms of existence of life recognised in Jainism, which one of the following is not included?', statements: [], options: { a: 'Deva (gods)', b: 'Yaksha (demi-gods)', c: 'Manushya (humans)', d: 'Tiryancha (animals and plants)' }, answer: 'b' },
+      { id: '2026-4', year: 2026, theme: 'Ancient', q: 'Consider the following statements relating to the use of the place-value system in India:', statements: ['1. The earliest epigraphic use of the place-value system in India is found in the Mankani plates from Gujarat (AD 595-596).', '2. In the ninth century, place-values become general in inscriptions all over India.', '3. The place-values have been found in Sanskrit inscriptions in South-east Asia as early as the seventh century.'], options: { a: '1 and 2 only', b: '1 and 3 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'd' },
+      { id: '2026-5', year: 2026, theme: 'Ancient', q: 'Consider the following statements about the archaeological findings in Harappan towns:', statements: ['I. There is a wide occurrence of spindle-whorls in the houses, but an absence of spinning wheels.', 'II. Weights and measurement scales, complete with graduations have been discovered.', 'III. There are houses built in large part with baked bricks, around relatively spacious courtyards, with their own wells, bathing platforms, and large rooms.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'a' },
+      { id: '2026-6', year: 2026, theme: 'Modern', q: 'Which one of the following statements about the Eka Movement and Bardoli Satyagraha is correct?', statements: [], options: { a: 'The Eka Movement was throughout supported and organised by the Congress, while the Bardoli Satyagraha was initially independent of Congress influence.', b: 'The Eka Movement was provided leadership by the taluqdars of Awadh, whereas the Bardoli Satyagraha was a movement of landless labourers.', c: 'The Bardoli Satyagraha was a campaign against the enhancement of land revenue, while the Eka Movement was a protest against excessive extraction of rents.', d: 'The Eka Movement was located in Varanasi and Mirzapur, while the Bardoli Satyagraha took place in Saurashtra.' }, answer: 'c' },
+      { id: '2026-7', year: 2026, theme: 'Ancient', q: 'Consider the following statements about the Rigvedic period:', statements: ['I. Irrigation from wells allowed agriculture to expand away from flood plains into Punjab and Haryana.', 'II. Draught-animal power was employed to draw up water out of the wells.'], options: { a: '1 and 2 only', b: '1, 2 and 3', c: '1 and 3 only', d: '3 only' }, answer: 'c' },
+      { id: '2026-8', year: 2026, theme: 'Art & Culture', q: 'What does an empty seat represent in early Buddhist iconography?', statements: [], options: { a: 'The meditation of the Buddha', b: 'The Buddha\'s Enlightenment', c: 'The Buddha\'s Mahaparinibbana', d: 'The Buddha\'s Mahabhinishkramana' }, answer: 'a' },
+      { id: '2026-9', year: 2026, theme: 'Ancient', q: 'Which of the following pairs of ancient and modern names of rivers is/are correctly matched?', statements: ['1. Vitasta: Chenab', '2. Asikni: Jhelum', '3. Parushni: Ravi', '4. Yavyavati: Beas'], options: { a: '1 and 2', b: '3 and 4', c: '3 only', d: '4 only' }, answer: 'c' },
+      { id: '2026-10', year: 2026, theme: 'Art & Culture', q: 'Which of the following statements on the Amaravati Stupa and its relief sculpture is/are correct?', statements: ['1. It was located in the lower Krishna valley.', '2. In India, it was next only to the Sanchi Stupa in size.', '3. The Amaravati school made a lasting impact on later South Indian sculpture and reached Sri Lanka and South-east Asia.'], options: { a: '1 only', b: '1 and 3 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2026-11', year: 2026, theme: 'Ancient', q: 'Which of the following pairs of the king and his dynasty in early historical Tamilakam is/are not correctly matched?', statements: ['1. Senguttuvan: Chera', '2. Udiyanjeral: Chola', '3. Nedunjeliyan: Pandya'], options: { a: '1 and 2', b: '2 only', c: '1 and 3', d: '3 only' }, answer: 'b' },
+      { id: '2026-12', year: 2026, theme: 'Modern', q: 'Which of the following factors contributed to the formation of the Forward Bloc by Subhas Chandra Bose in 1939?', statements: ['1. Bose failed to win the confidence of Mahatma Gandhi.', '2. The Congress Left was disunited and failed to support Bose.', '3. The Communists did not support Bose in his endeavours.', '4. Supporters of M.N. Roy and socialist leaders like Jayaprakash Narayan preferred Congress unity.'], options: { a: '1, 2 and 3', b: '1, 2 and 4', c: '1, 3 and 4', d: '2 and 4 only' }, answer: 'b' },
+      { id: '2026-13', year: 2026, theme: 'Modern', q: 'Consider the following statements regarding the British policy in Awadh immediately after its annexation in 1856:', statements: ['1. Taluqdars were dispossessed of their estates but allowed to retain arms and forts.', '2. A Summary Revenue Settlement was made in 1856 assuming taluqdars were outsiders.', '3. The British believed in taking revenue directly from peasants by removing taluqdars.'], options: { a: '2 and 3 only', b: '1 and 3 only', c: '1, 2 and 3', d: '2 only' }, answer: 'a' },
+      { id: '2026-14', year: 2026, theme: 'Modern', q: 'Consider the assertion: The genesis of political alliances based on community lay in the Montagu-Chelmsford Reforms, 1919.', statements: ['1. Reforms retained and extended separate electorates.', '2. Separate electorates were supposed to counter Indian nationalism.', '3. Deprived classes rallied around favours inherent in separate electorates.'], options: { a: '1 only', b: '2 and 3 only', c: '1 and 2 only', d: '1, 2 and 3' }, answer: 'd' },
+      { id: '2026-15', year: 2026, theme: 'Ancient', q: 'In which one among the following texts does the term kshetra-patni ("mistress of the field") originate?', statements: [], options: { a: 'Rigveda', b: 'Atharvaveda', c: 'Ashtadhyayi', d: 'Arthashastra' }, answer: 'b' },
+      { id: '2026-16', year: 2026, theme: 'Medieval', q: 'Which one of the following statements with regard to the Moidams, built by the Tai-Ahom kingdom and inscribed as a UNESCO World Heritage Site, is/are correct?', statements: ['1. Army fortresses', '2. Recreation centres', '3. Burial grounds of Royals and Nobles', '4. Battle drill centres'], options: { a: '1 only', b: '1 and 3', c: '3 only', d: '2 and 4' }, answer: 'c' },
+
+      // --- 2025 ---
+      { id: '2025-1', year: 2025, theme: 'Ancient', q: 'The famous female figurine known as "Dancing Girl", found at Mohenjo-daro, is made of:', statements: [], options: { a: 'carnelian', b: 'clay', c: 'bronze', d: 'gold' }, answer: 'c' },
+      { id: '2025-2', year: 2025, theme: 'Medieval', q: 'The irrigation device called "Araghatta" was', statements: [], options: { a: 'a water bag made of leather pulled over a pulley', b: 'a large wheel with earthen pots tied to the outer ends of its spokes', c: 'a larger earthen pot driven by bullocks', d: 'a large water bucket pulled up by rope directly by hand' }, answer: 'b' },
+      { id: '2025-3', year: 2025, theme: 'Ancient', q: 'Who among the following rulers in ancient India had assumed the titles Mattavilasa, Vichitrachitta and Gunabhara?', statements: [], options: { a: 'Mahendravarman I', b: 'Simhavishnu', c: 'Narasimhavarman I', d: 'Simhavarman' }, answer: 'a' },
+      { id: '2025-4', year: 2025, theme: 'Ancient', q: 'Fa-hien (Faxian), the Chinese pilgrim, travelled to India during the reign of', statements: [], options: { a: 'Samudragupta', b: 'Chandragupta II', c: 'Kumaragupta I', d: 'Skandagupta' }, answer: 'b' },
+      { id: '2025-5', year: 2025, theme: 'Medieval', q: 'Who among the following led a successful military campaign against the kingdom of Srivijaya?', statements: [], options: { a: 'Amoghavarsha (Rashtrakuta)', b: 'Prataparudra (Kakatiya)', c: 'Rajendra I (Chola)', d: 'Vishnuvardhana (Hoysala)' }, answer: 'c' },
+      { id: '2025-6', year: 2025, theme: 'Ancient', q: 'With reference to ancient India (600-322 BC), consider the following pairs:', statements: ['1. Asmaka: Godavari', '2. Kamboja: Vipas', '3. Avanti: Mahanadi', '4. Kosala: Sarayu'], options: { a: 'Only one', b: 'Only two', c: 'Only three', d: 'All four' }, answer: 'b' },
+      { id: '2025-7', year: 2025, theme: 'Ancient', q: 'Ashokan inscriptions suggest that the Pradeshika, Rajuka and Yukta were important officers at the', statements: [], options: { a: 'village-level administration', b: 'district-level administration', c: 'provincial administration', d: 'central administration' }, answer: 'b' },
+      { id: '2025-8', year: 2025, theme: 'Modern', q: 'Consider the following statements about Raja Ram Mohan Roy:', statements: ['1. He possessed great love and respect for traditional philosophical systems of the East.', '2. He desired rational/scientific approach and human dignity and social equality.'], options: { a: 'I only', b: 'II only', c: 'Both I and II', d: 'Neither I nor II' }, answer: 'c' },
+      { id: '2025-9', year: 2025, theme: 'Modern', q: 'Consider the following statements in respect of the Non-Cooperation Movement:', statements: ['1. Attainment of Swaraj by legitimate and peaceful means.', '2. Implemented in stages with civil disobedience/non-payment of taxes if Swaraj did not come within a year.'], options: { a: 'I only', b: 'II only', c: 'Both I and II', d: 'Neither I nor II' }, answer: 'c' },
+      { id: '2025-10', year: 2025, theme: 'Modern', q: 'Consider the following subjects with regard to Non-Cooperation Programme:', statements: ['1. Boycott of law-courts and foreign cloth', '2. Observance of strict non-violence', '3. Retention of titles and honours without using them in public', '4. Establishment of Panchayats for settling disputes'], options: { a: 'Only one', b: 'Only two', c: 'Only three', d: 'All the four' }, answer: 'c' },
+      { id: '2025-11', year: 2025, theme: 'Modern', q: 'Who provided legal defence to the people arrested in the aftermath of the Chauri Chaura incident?', statements: [], options: { a: 'C.R. Das', b: 'Madan Mohan Malaviya and Krishna Kant', c: 'Dr. Saifuddin Kitchlew and Khwaja Hasan Nizami', d: 'M.A. Jinnah' }, answer: 'b' },
+      { id: '2025-12', year: 2025, theme: 'Modern', q: '"Sedition has become my religion" was the famous statement given by Gandhiji at the time of', statements: [], options: { a: 'Champaran Satyagraha', b: 'publicly violating Salt Law at Dandi', c: 'Second Round Table Conference', d: 'Quit India Movement' }, answer: 'b' },
+      { id: '2025-13', year: 2025, theme: 'Modern', q: 'Subsequent to which event did Gandhiji decide to include upliftment of "Harijans" in his political and social programme?', statements: [], options: { a: 'The Poona Pact', b: 'The Gandhi-Irwin Agreement', c: 'Arrest of Congress leadership in 1942', d: 'Government of India Act, 1935' }, answer: 'a' },
+      { id: '2025-14', year: 2025, theme: 'Modern', q: 'Who among the following was the founder of the "Self-Respect Movement"?', statements: [], options: { a: '\'Periyar\' E. V. Ramaswamy Naicker', b: 'Dr. B. R. Ambedkar', c: 'Bhaskarrao Jadhav', d: 'Dinkarrao Javalkar' }, answer: 'a' },
+
+      // --- 2024 ---
+      { id: '2024-1', year: 2024, theme: 'Ancient', q: 'With reference to ancient India, Gautama Buddha was generally known by which of the following epithets?', statements: ['1. Nayaputta', '2. Shakyamuni', '3. Tathagata'], options: { a: '1 only', b: '2 and 3 only', c: '1, 2 and 3', d: 'None of the above' }, answer: 'b' },
+      { id: '2024-2', year: 2024, theme: 'Ancient', q: 'Consider the following archaeological sites:', statements: ['1. Chandraketugarh: Trading port town', '2. Inamgaon: Chalcolithic site', '3. Mangadu: Megalithic site', '4. Salihundam: Andhra'], options: { a: '1 and 2', b: '2 and 3', c: '3 and 4', d: '1 and 4' }, answer: 'b', note: 'Source PDF note: lines around options c/d and state column are partially truncated in the PDF.' },
+      { id: '2024-3', year: 2024, theme: 'Medieval', q: 'Who of the following rulers of medieval India gave permission to the Portuguese to build a fort?', statements: [], options: { a: 'Krishnadevaraya', b: 'Narasimha Saluva', c: 'Muhammad Shah III', d: 'Yusuf Adil Shah' }, answer: 'a', note: 'Source PDF note: location name at end of prompt is truncated in PDF.' },
+      { id: '2024-4', year: 2024, theme: 'Ancient', q: 'Consider the following statements:', statements: ['1. There are no parables in the Upanishads.', '2. Upanishads were composed earlier than the Puranas.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+      { id: '2024-5', year: 2024, theme: 'Art & Culture', q: 'Which one of the following was the latest inclusion in the Intangible Cultural Heritage List of UNESCO (as of 2024 PYQ)?', statements: [], options: { a: 'Chhau dance', b: 'Durga puja', c: 'Garba dance', d: 'Kumbh mela' }, answer: 'c' },
+      { id: '2024-6', year: 2024, theme: 'Art & Culture', q: 'Which one of the following is a work attributed to playwright Bhasa?', statements: [], options: { a: 'Kavyalankara', b: 'Natyashastra', c: 'Madhyama-vyayoga', d: 'Mahabhashya' }, answer: 'c' },
+      { id: '2024-7', year: 2024, theme: 'Ancient', q: 'Sanghabhuti, an Indian Buddhist monk who travelled to China at the end of the fourth century AD, was the author of a commentary on:', statements: [], options: { a: 'Prajnaparamita Sutra', b: 'Visuddhimagga', c: 'Sarvastivada Vinaya', d: 'Lalitavistara' }, answer: 'c' },
+      { id: '2024-8', year: 2024, theme: 'Art & Culture', q: 'How many of the following UNESCO World Heritage properties were included in 2023?', statements: ['1. Shantiniketan', '2. Rani-ki-Vav', '3. Sacred Ensembles of the Hoysalas', '4. Mahabodhi Temple Complex at Bodhgaya'], options: { a: 'Only one', b: 'Only two', c: 'Only three', d: 'All four' }, answer: 'b' },
+      { id: '2024-9', year: 2024, theme: 'Modern', q: 'With reference to revenue collection by Cornwallis, consider the following statements:', statements: ['1. Under Ryotwari Settlement, peasants were exempted in bad harvests.', '2. Under Permanent Settlement, defaulting Zamindars were removed.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+      { id: '2024-10', year: 2024, theme: 'Modern', q: 'Consider the following pairs (Party : Leader):', statements: ['1. Bharatiya Jana Sangh: Dr. Shyama Prasad Mukherjee', '2. Socialist Party: C. Rajagopalachari', '3. Congress for Democracy: Jagjivan Ram', '4. Swatantra Party: Acharya Narendra Dev'], options: { a: 'Only one', b: 'Only two', c: 'Only three', d: 'All four' }, answer: 'b' },
+      { id: '2024-11', year: 2024, theme: 'Modern', q: 'With reference to the Government of India Act, 1935, consider the following statements:', statements: ['1. All India Federation of British Indian Provinces and Princely States.', '2. Defence and Foreign Affairs were under the federal legislature.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'a' },
+
+      // --- 2023 ---
+      { id: '2023-1', year: 2023, theme: 'Ancient', q: 'In which region was Dhanyakataka, a prominent Buddhist centre under the Mahasanghikas, located?', statements: [], options: { a: 'Andhra', b: 'Gandhara', c: 'Kalinga', d: 'Magadha' }, answer: 'a' },
+      { id: '2023-2', year: 2023, theme: 'Art & Culture', q: 'With reference to ancient India, consider the following statements about Stupa:', statements: ['1. The concept of Stupa is Buddhist in origin.', '2. The stupa was generally a repository of relics.', '3. The stupa was a votive and commemorative structure in Buddhist tradition.'], options: { a: 'Only one', b: 'Only two', c: 'All three', d: 'None' }, answer: 'b' },
+      { id: '2023-3', year: 2023, theme: 'Ancient', q: 'With reference to ancient South India, Korkai, Poompuhar, and Muchiri were well known as', statements: [], options: { a: 'capital cities', b: 'ports', c: 'centres of iron-and-steel making', d: 'shrines of Jain Tirthankaras' }, answer: 'b' },
+      { id: '2023-4', year: 2023, theme: 'Ancient', q: 'Which one of the following explains the practice of "Vattakirutal" mentioned in Sangam poems?', statements: [], options: { a: 'Kings employing women bodyguards', b: 'Learned persons assembling in royal courts', c: 'Young girls keeping watch over fields', d: 'A king defeated in battle committing ritual suicide by starving' }, answer: 'd' },
+      { id: '2023-5', year: 2023, theme: 'Medieval', q: 'How many of the following dynasties established their kingdoms in the early eighth century AD?', statements: ['1. Hoysala', '2. Gahadavala', '3. Kakatiya', '4. Yadava'], options: { a: 'Only one', b: 'Only two', c: 'Only three', d: 'None' }, answer: 'd' },
+      { id: '2023-6', year: 2023, theme: 'Ancient', q: 'Consider the following pairs (Literary work : Author):', statements: ['1. Devichandragupta: Bilhana', '2. Hammira-Mahakavya: Nayachandra Suri', '3. Milinda-panha: Nagarjuna', '4. Nitivakyamrita: Somadeva Suri'], options: { a: 'Only one', b: 'Only two', c: 'Only three', d: 'All four' }, answer: 'b' },
+      { id: '2023-7', year: 2023, theme: 'Art & Culture', q: '"Souls are not only the property of animal and plant life, but also of rocks, running water and many other natural objects..." Core belief of:', statements: [], options: { a: 'Buddhism', b: 'Jainism', c: 'Shaivism', d: 'Vaishnavism' }, answer: 'b' },
+      { id: '2023-8', year: 2023, theme: 'Medieval', q: 'Which Vijayanagara ruler constructed a large dam across the Tungabhadra River and a canal-cum-aqueduct?', statements: [], options: { a: 'Devaraya I', b: 'Mallikarjuna', c: 'Vira Vijaya', d: 'Virupaksha' }, answer: 'a' },
+      { id: '2023-9', year: 2023, theme: 'Modern', q: 'Alexander Rea, A. H. Longhurst, Robert Sewell, James Burgess and Walter Elliot were associated with', statements: [], options: { a: 'archaeological excavations', b: 'English Press', c: 'Churches in Princely States', d: 'railways in Colonial India' }, answer: 'a' },
+      { id: '2023-10', year: 2023, theme: 'Art & Culture', q: 'Consider the following pairs (Site : Cave shrine):', statements: ['1. Besnagar: Shaivite', '2. Bhaja: Buddhist', '3. Sittanavasal: Jain'], options: { a: 'Only one', b: 'Only two', c: 'All three', d: 'None' }, answer: 'b' },
+      { id: '2023-11', year: 2023, theme: 'Medieval', q: 'Who among the following rulers of medieval Gujarat surrendered Diu to the Portuguese?', statements: [], options: { a: 'Ahmad Shah', b: 'Mahmud Begarha', c: 'Bahadur Shah', d: 'Muhammad Shah' }, answer: 'c' },
+      { id: '2023-12', year: 2023, theme: 'Modern', q: 'By which Act was the Governor General of Bengal designated as the Governor General of India?', statements: [], options: { a: 'Regulating Act of 1773', b: 'Pitt\'s India Act', c: 'Charter Act of 1793', d: 'Charter Act of 1833' }, answer: 'd' },
+
+      // --- 2022 ---
+      { id: '2022-1', year: 2022, theme: 'Medieval', q: 'In medieval India, the term "Fanam" referred to:', statements: [], options: { a: 'Clothing', b: 'Coins', c: 'Ornaments', d: 'Weapons' }, answer: 'b' },
+      { id: '2022-2', year: 2022, theme: 'Art & Culture', q: 'Which of the following texts are Jaina texts?', statements: ['1. Nettipakarana', '2. Parishishtaparvan', '3. Avadanashataka', '4. Trishashtilakshana Mahapurana'], options: { a: '1, 2 and 3', b: '2 and 4 only', c: '1, 3 and 4', d: '2, 3 and 4' }, answer: 'b' },
+      { id: '2022-3', year: 2022, theme: 'Art & Culture', q: 'With reference to pairs (1. Aryadeva, 2. Dignaga, 3. Nathamuni), how many are correctly matched?', statements: [], options: { a: 'None of the pairs', b: 'Only one pair', c: 'Only two pairs', d: 'All three pairs' }, answer: 'c', note: 'Source PDF note: pair descriptions were omitted in PDF extraction.' },
+      { id: '2022-4', year: 2022, theme: 'Medieval', q: 'Consider the following statements on Mongol invasions:', statements: ['1. First Mongol invasion happened during Jalal-ud-din Khalji.', '2. During Ala-ud-din Khalji, one Mongol assault besieged Delhi.', '3. Muhammad-bin-Tughlaq temporarily lost north-west portions to Mongols.'], options: { a: '1 and 2', b: '2 only', c: '1 and 3', d: '3 only' }, answer: 'b' },
+      { id: '2022-5', year: 2022, theme: 'Medieval', q: 'Who of the following were known as "Kulah-Daran"?', statements: [], options: { a: 'Arab merchants', b: 'Qalandars', c: 'Persian calligraphists', d: 'Sayyids' }, answer: 'd' },
+      { id: '2022-6', year: 2022, theme: 'Ancient', q: 'According to Kautilya\'s Arthashastra, which of the following are correct?', statements: ['1. Slave as a result of judicial punishment.', '2. Female slave bearing master\'s son was legally free.', '3. Son fathered by master entitled to legal status of master\'s son.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2022-7', year: 2022, theme: 'Ancient', q: 'Consider the following pairs (Major Rock Edict : State):', statements: ['1. Dhauli: Odisha', '2. Erragudi: Andhra Pradesh', '3. Jaugada: Madhya Pradesh', '4. Kalsi: Karnataka'], options: { a: 'Only one pair', b: 'Only two pairs', c: 'Only three pairs', d: 'All four pairs' }, answer: 'b' },
+      { id: '2022-8', year: 2022, theme: 'Medieval', q: 'Consider the following pairs (King : Dynasty):', statements: ['1. Nannuka: Chandela', '2. Jayashakti: Paramara', '3. Nagabhata I: Gurjara-Pratihara', '4. Bhoja: Rashtrakuta'], options: { a: 'Only one pair', b: 'Only two pairs', c: 'Only three pairs', d: 'All four pairs' }, answer: 'b' },
+      { id: '2022-9', year: 2022, theme: 'Ancient', q: 'Which one of the following statements about Sangam literature is correct?', statements: [], options: { a: 'Devoid of reference to material culture', b: 'The social classification of Varna was known to Sangam poets', c: 'No reference to warrior ethics', d: 'Refers to magical forces as irrational' }, answer: 'b' },
+      { id: '2022-10', year: 2022, theme: 'Medieval', q: '"Yogavasistha" was translated into Persian by Nizamuddin Panipati during the reign of:', statements: [], options: { a: 'Akbar', b: 'Humayun', c: 'Shahjahan', d: 'Aurangzeb' }, answer: 'a' },
+      { id: '2022-11', year: 2022, theme: 'Medieval', q: 'Which statement correctly represents the teachings of Ramanuja?', statements: [], options: { a: 'The best means of salvation was devotion', b: 'Vedas are eternal, self-existent and wholly authoritative', c: 'Logical arguments were essential for highest bliss', d: 'Salvation through meditation' }, answer: 'a' },
+      { id: '2022-12', year: 2022, theme: 'Modern', q: 'Consider the following statements on early European trade:', statements: ['1. Dutch factories on East Coast on Gajapati land grants.', '2. Alfonso de Albuquerque captured Goa from Bijapur Sultanate.', '3. English EIC leased Madras from Vijayanagara representative.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2022-13', year: 2022, theme: 'Modern', q: 'Who was/were actively associated with the Ghadar Party?', statements: ['1. Barindra Kumar Ghosh', '2. Jogesh Chandra Chatterjee', '3. Rash Behari Bose'], options: { a: '1 and 2', b: '2 only', c: '1 and 3', d: '3 only' }, answer: 'd' },
+      { id: '2022-14', year: 2022, theme: 'Modern', q: 'In GoI Act 1919, which were treated as "Reserved" subjects?', statements: ['1. Administration of Justice', '2. Local Self-Government', '3. Land Revenue', '4. Police'], options: { a: '1, 2 and 3', b: '2, 3 and 4', c: '1, 3 and 4', d: '1, 2 and 4' }, answer: 'c' },
+      { id: '2022-15', year: 2022, theme: 'Modern', q: 'With reference to Cripps Mission proposals:', statements: ['1. Constituent Assembly nominated by Provincial Assemblies & Princely States.', '2. Non-accepting Province could sign separate agreement with Britain.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+
+      // --- 2021 ---
+      { id: '2021-1', year: 2021, theme: 'Ancient', q: 'Which ancient town is well-known for water harvesting via dams and connected reservoirs?', statements: [], options: { a: 'Dholavira', b: 'Kalibangan', c: 'Rakhigarhi', d: 'Ropar' }, answer: 'a' },
+      { id: '2021-2', year: 2021, theme: 'Ancient', q: 'From Gupta decline until Harshavardhana, which kingdoms held power in Northern India?', statements: ['1. Guptas of Magadha', '2. Paramaras of Malwa', '3. Pushyabhutis of Thanesar', '4. Maukharis of Kanauj', '5. Yadavas of Devagiri', '6. Maitrakas of Valabhi'], options: { a: '1, 2 and 5', b: '1, 3, 4 and 6', c: '2, 3 and 4', d: '5 and 6' }, answer: 'b' },
+      { id: '2021-3', year: 2021, theme: 'Medieval', q: 'According to Nuniz, women in Vijayanagara were experts in:', statements: ['1. Wrestling', '2. Astrology', '3. Accounting', '4. Soothsaying'], options: { a: '1, 2 and 3 only', b: '1, 3 and 4 only', c: '2 and 4 only', d: '1, 2, 3 and 4' }, answer: 'd' },
+      { id: '2021-4', year: 2021, theme: 'Ancient', q: 'Consider the pairs (Historical place : Well-known for):', statements: ['1. Burzahom: Rock-cut shrines', '2. Chandraketugarh: Terracotta art', '3. Ganeshwar: Copper artefacts'], options: { a: '1 only', b: '1 and 2', c: '3 only', d: '2 and 3' }, answer: 'd' },
+      { id: '2021-5', year: 2021, theme: 'Medieval', q: 'Consider the statements on Iltutmish / Khwarezm / Vijayanagara:', statements: ['1. Mongol threat during Iltutmish in pursuit of Khwarezm prince.'], options: { a: '1 only', b: '1 and 2', c: '3 only', d: '2 and 3' }, answer: 'a', note: 'Source PDF note: statements 2 & 3 are partially truncated in PDF.' },
+      { id: '2021-6', year: 2021, theme: 'Ancient', q: 'Mitakshara and Dayabhaga systems:', statements: ['1. Mitakshara upper castes / Dayabhaga lower castes.', '2. Sons claim right during father\'s lifetime in Mitakshara; after death in Dayabhaga.', '3. Property held by male vs both male and female members.'], options: { a: '1 and 2 only', b: '2 only', c: '1 and 3 only', d: '3 only' }, answer: 'b' },
+      { id: '2021-7', year: 2021, theme: 'Art & Culture', q: 'Bhavabhuti, Hastimalla and Kshemeshvara were famous:', statements: [], options: { a: 'Jain monks', b: 'playwrights', c: 'temple architects', d: 'philosophers' }, answer: 'b' },
+      { id: '2021-8', year: 2021, theme: 'Medieval', q: 'Correct ascending order in size in medieval India:', statements: [], options: { a: 'Paragana-Sarkar-Suba', b: 'Sarkar-Paragana-Suba', c: 'Suba-Sarkar-Paragana', d: 'Paragana-Suba-Sarkar' }, answer: 'a' },
+      { id: '2021-9', year: 2021, theme: 'Modern', q: 'Early 17th-century English EIC factory locations:', statements: ['1. Broach', '2. Chicacole', '3. Trichinopoly'], options: { a: '1 only', b: '1 and 2', c: '2 and 3', d: '1, 2 and 3' }, answer: 'a', note: 'Source PDF note: options b–d truncated in PDF; answer key indicates 1 only.' },
+      { id: '2021-10', year: 2021, theme: 'Modern', q: 'With reference to Madanapalle of Andhra Pradesh, which statement is correct?', statements: [], options: { a: 'Pingali Venkayya designed tricolour here', b: 'Pattabhi Sitaramaiah led Quit India here', c: 'Rabindranath Tagore translated National Anthem from Bengali to English here', d: 'Theosophical Society HQ set up here' }, answer: 'c' },
+      { id: '2021-11', year: 2021, theme: 'Modern', q: 'Women voting rights & GoI Acts:', statements: ['1. Montagu-Chelmsford 1919 recommended voting rights to all women above 21.', '2. GoI Act 1935 gave women reserved seats in legislature.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+      { id: '2021-12', year: 2021, theme: 'Modern', q: 'Who is associated with "Songs from Prison"?', statements: [], options: { a: 'Bal Gangadhar Tilak', b: 'Jawaharlal Nehru', c: 'Mohandas Karamchand Gandhi', d: 'Sarojini Naidu' }, answer: 'c' },
+      { id: '2021-13', year: 2021, theme: 'Modern', q: 'With reference to 8th August 1942 in Indian history:', statements: [], options: { a: 'Quit India Resolution adopted by AICC', b: 'Viceroy\'s Executive Council expanded', c: 'Congress ministries resigned in 7 provinces', d: 'Cripps proposed Dominion Status' }, answer: 'a' },
+      { id: '2021-14', year: 2021, theme: 'Modern', q: 'Shah Nawaz Khan, Prem Kumar Sehgal and Gurbaksh Singh Dhillon are remembered as:', statements: [], options: { a: 'Swadeshi leaders', b: 'Interim Govt members', c: 'Drafting Committee members', d: 'officers of the Indian National Army' }, answer: 'd' },
+      { id: '2021-15', year: 2021, theme: 'Modern', q: 'Secretary of Hindu Female School (Bethune Female School):', statements: [], options: { a: 'Annie Besant', b: 'Debendranath Tagore', c: 'Ishwar Chandra Vidyasagar', d: 'Sarojini Naidu' }, answer: 'c' },
+
+      // --- 2020 ---
+      { id: '2020-1', year: 2020, theme: 'Art & Culture', q: 'Consider the following statements on Buddhist sects:', statements: ['1. Sthaviravadins belong to Mahayana.', '2. Lokottaravadin was an offshoot of Mahasanghika.', '3. Deification of Buddha by Mahasanghikas fostered Mahayana.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2020-2', year: 2020, theme: 'Medieval', q: 'Chronological order (earliest to latest):', statements: ['1. Pratiharas under Bhoja', '2. Pallavas under Mahendravarman I', '3. Cholas under Parantaka I', '4. Pala dynasty by Gopala'], options: { a: '2-1-4-3', b: '3-1-4-2', c: '2-4-1-3', d: '3-4-1-2' }, answer: 'c' },
+      { id: '2020-3', year: 2020, theme: 'Medieval', q: 'Nature of "Hundi" in post-Harsha period:', statements: [], options: { a: 'Advisory by king', b: 'Daily accounts diary', c: 'A bill of exchange', d: 'Feudal order' }, answer: 'c' },
+      { id: '2020-4', year: 2020, theme: 'Ancient', q: '"kulyavapa" and "dronavapa" denote:', statements: [], options: { a: 'measurement of land', b: 'coins', c: 'urban land classification', d: 'religious rituals' }, answer: 'a' },
+      { id: '2020-5', year: 2020, theme: 'Ancient', q: '"Whosoever praises his religious sect or blames other sects..." inscription belongs to:', statements: [], options: { a: 'Ashoka', b: 'Samudragupta', c: 'Harshavardhana', d: 'Krishnadeva Raya' }, answer: 'a' },
+      { id: '2020-6', year: 2020, theme: 'Art & Culture', q: 'Correct description of "paramitas":', statements: [], options: { a: 'Earliest Dharmashastra texts', b: 'Non-Vedic schools', c: 'Perfections leading to Bodhisattva path', d: 'South Indian merchant guilds' }, answer: 'c' },
+      { id: '2020-7', year: 2020, theme: 'Ancient', q: 'Scholars/litterateurs of ancient India:', statements: ['1. Panini: Pushyamitra Shunga', '2. Amarasimha: Harshavardhana', '3. Kalidasa: Chandra Gupta II'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '3 only', d: '1, 2 and 3' }, answer: 'c' },
+      { id: '2020-8', year: 2020, theme: 'Art & Culture', q: 'Cultural history pairs:', statements: ['1. Parivrajaka: Renunciant and Wanderer', '2. Shramana: Priest with high status', '3. Upasaka: Lay follower of Buddhism'], options: { a: '1 and 2 only', b: '1 and 3 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2020-9', year: 2020, theme: 'Modern', q: 'Impact of Industrial Revolution on India (first half of 19th century):', statements: [], options: { a: 'Indian handicrafts were ruined', b: 'Machines introduced in large numbers', c: 'Railways laid across country', d: 'Heavy duties on British imports' }, answer: 'a' },
+      { id: '2020-10', year: 2020, theme: 'Modern', q: 'Historical terms pairs:', statements: ['1. Aurang: Treasury in-charge', '2. Banian: Indian agent of EIC', '3. Mirasidar: Designated revenue payer'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2020-11', year: 2020, theme: 'Modern', q: 'Wellesley established Fort William College Calcutta because:', statements: [], options: { a: 'Board of Directors ordered', b: 'Revive oriental learning', c: 'Employ William Carey', d: 'Train British civilians for administration' }, answer: 'd' },
+      { id: '2020-12', year: 2020, theme: 'Modern', q: 'Indigo cultivation declined by early 20th century because of:', statements: [], options: { a: 'Peasant resistance', b: 'Unprofitability due to new inventions (synthetic dyes)', c: 'National leaders opposition', d: 'Govt control' }, answer: 'b' },
+      { id: '2020-13', year: 2020, theme: 'Modern', q: '"Ulgulan" or Great Tumult describes:', statements: [], options: { a: 'Revolt of 1857', b: 'Mappila Rebellion 1921', c: 'Indigo Revolt 1859-60', d: 'Birsa Munda\'s Revolt 1899-1900' }, answer: 'd' },
+      { id: '2020-14', year: 2020, theme: 'Modern', q: 'Book "Desher Katha" by Sakharam Ganesh Deuskar:', statements: ['1. Warned against colonial hypnotic conquest of mind.', '2. Inspired swadeshi plays and folk songs.', '3. Used "desh" specifically for Bengal.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'a' },
+      { id: '2020-15', year: 2020, theme: 'Modern', q: 'Gandhi-Irwin Pact included:', statements: ['1. Invitation to RTC', '2. Withdrawal of Ordinances', '3. Enquiry into police excesses', '4. Release of prisoners not charged with violence'], options: { a: '1 only', b: '1, 2 and 4 only', c: '3 only', d: '2, 3 and 4 only' }, answer: 'b' },
+
+      // --- 2019 ---
+      { id: '2019-1', year: 2019, theme: 'Ancient', q: 'Which one of the following is not a Harappan site?', statements: [], options: { a: 'Chanhudaro', b: 'Kot Diji', c: 'Sohgaura', d: 'Desalpur' }, answer: 'c' },
+      { id: '2019-2', year: 2019, theme: 'Medieval', q: 'Difference between Jagirdar and Zamindar:', statements: ['1. Jagirdars held land for judicial/police duties; Zamindars only revenue.', '2. Both hereditary/non-hereditary claim.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'd' },
+      { id: '2019-3', year: 2019, theme: 'Ancient', q: 'In which relief sculpture inscription is "Ranyo Ashoka" mentioned with stone portrait?', statements: [], options: { a: 'Kanganahalli', b: 'Sanchi', c: 'Shahbazgarhi', d: 'Sohgaura' }, answer: 'a' },
+      { id: '2019-4', year: 2019, theme: 'Art & Culture', q: 'Features of Mahayana Buddhism:', statements: ['1. Deification of Buddha', '2. Path of Bodhisattvas', '3. Image worship and rituals'], options: { a: '1 only', b: '1 and 2 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'd' },
+      { id: '2019-5', year: 2019, theme: 'Ancient', q: 'Forced labour (Vishti) during Gupta period:', statements: [], options: { a: 'Source of income for State, a sort of tax', b: 'Absent in MP and Kathiawar', c: 'Weekly wages paid', d: 'Eldest son sent' }, answer: 'a' },
+      { id: '2019-6', year: 2019, theme: 'Art & Culture', q: 'Building "Kalyaana Mandapas" was a notable feature of:', statements: [], options: { a: 'Chalukya', b: 'Chandela', c: 'Rashtrakuta', d: 'Vijayanagara' }, answer: 'd' },
+      { id: '2019-7', year: 2019, theme: 'Medieval', q: 'Delhi Sultanate administration:', statements: ['1. Revenue collection in-charge was Amil.', '2. Iqta was an ancient indigenous institution.', '3. Mir Bakshi arose under Khaljis.'], options: { a: '1 only', b: '1 and 2 only', c: '3 only', d: '1, 2 and 3' }, answer: 'a' },
+      { id: '2019-8', year: 2019, theme: 'Art & Culture', q: 'Mughal Emperor who shifted emphasis from illustrated manuscripts to album and individual portraits:', statements: [], options: { a: 'Humayun', b: 'Akbar', c: 'Jahangir', d: 'Shah Jahan' }, answer: 'c' },
+      { id: '2019-9', year: 2019, theme: 'Modern', q: 'Charter Act of 1813:', statements: ['1. Ended EIC monopoly except tea and China trade.', '2. Asserted British Crown sovereignty.', '3. Revenues controlled by Parliament.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'a' },
+      { id: '2019-10', year: 2019, theme: 'Modern', q: 'Movement/Organisation & Leader pairs:', statements: ['1. All India Anti-Untouchability League: Mahatma Gandhi', '2. All India Kisan Sabha: Swami Sahajanand Saraswati', '3. Self-Respect Movement: E.V. Ramaswami Naicker'], options: { a: '1 only', b: '1 and 2 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'd' },
+      { id: '2019-11', year: 2019, theme: 'Modern', q: 'British colonial rule statements:', statements: ['1. Gandhi instrumental in abolishing indentured labour.', '2. Gandhi opposed recruiting in War Conference.', '3. Congress declared illegal after Salt Law breaking.'], options: { a: '1 and 2 only', b: '1 and 3 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2019-12', year: 2019, theme: 'Modern', q: 'Swadeshi Movement:', statements: ['1. Revived indigenous artisan crafts and industries.', '2. National Council of Education established.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'c' },
+
+      // --- 2018 ---
+      { id: '2018-1', year: 2018, theme: 'Art & Culture', q: 'The "Sthanakvasi" sect belongs to:', statements: [], options: { a: 'Buddhism', b: 'Jainism', c: 'Vaishnavism', d: 'Shaivism' }, answer: 'b' },
+      { id: '2018-2', year: 2018, theme: 'Art & Culture', q: 'Future Buddha yet to come to save the world:', statements: [], options: { a: 'Avalokiteshvara', b: 'Lokesvara', c: 'Maitreya', d: 'Padmapani' }, answer: 'c' },
+      { id: '2018-3', year: 2018, theme: 'Modern', q: 'Staple commodities exported by EIC from Bengal (mid-18th century):', statements: [], options: { a: 'Raw cotton, oil seeds, opium', b: 'Sugar, salt, zinc, lead', c: 'Copper, silver, gold, spices, tea', d: 'Cotton, silk, saltpetre, opium' }, answer: 'd' },
+      { id: '2018-4', year: 2018, theme: 'Modern', q: 'Does NOT apply to Subsidiary Alliance:', statements: [], options: { a: 'Standing army at others expense', b: 'Safe from Napoleonic danger', c: 'Secure a fixed income for the Company', d: 'British paramountcy' }, answer: 'c' },
+      { id: '2018-5', year: 2018, theme: 'Modern', q: 'Earliest event:', statements: [], options: { a: 'Arya Samaj established', b: 'Neel Darpan written', c: 'Anandmath written', d: 'Satyendranath Tagore ICS' }, answer: 'b' },
+      { id: '2018-6', year: 2018, theme: 'Modern', q: 'After Santhal Uprising:', statements: ['1. Santhal Parganas created.', '2. Land transfer to non-Santhal made illegal.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'c' },
+      { id: '2018-7', year: 2018, theme: 'Modern', q: 'Economic result of British rule in 19th century:', statements: [], options: { a: 'Increase in handicraft exports', b: 'Growth in Indian-owned factories', c: 'Commercialisation of Indian agriculture', d: 'Rapid urban population rise' }, answer: 'c' },
+      { id: '2018-8', year: 2018, theme: 'Modern', q: 'Wrote biographies of Mazzini, Garibaldi, Shivaji & Shrikrishna:', statements: [], options: { a: 'Aurobindo Ghosh', b: 'Bipin Chandra Pal', c: 'Lala Lajpat Rai', d: 'Motilal Nehru' }, answer: 'c' },
+      { id: '2018-9', year: 2018, theme: 'Modern', q: 'In 1920, changed name to "Swarajya Sabha":', statements: [], options: { a: 'All India Home Rule League', b: 'Hindu Mahasabha', c: 'South Indian Liberal Federation', d: 'Servants of India Society' }, answer: 'a' },
+      { id: '2018-10', year: 2018, theme: 'Modern', q: 'Residuary powers under GoI Act 1935:', statements: [], options: { a: 'Federal Legislature', b: 'Governor General', c: 'Provincial Legislature', d: 'Provincial Governors' }, answer: 'b' },
+      { id: '2018-11', year: 2018, theme: 'Modern', q: 'Founders of Hind Mazdoor Sabha (1948):', statements: [], options: { a: 'B. Krishna Pillai et al.', b: 'JP Narayan et al.', c: 'C.P. Ramaswamy Iyer et al.', d: 'Ashok Mehta, T.S. Ramanujam, G.G. Mehta' }, answer: 'd' },
+      { id: '2018-12', year: 2018, theme: 'Modern', q: 'Wood\'s Dispatch:', statements: ['1. Grants-in-Aid introduced.', '2. Universities recommended.', '3. English at all levels.'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'a' },
+      { id: '2018-13', year: 2018, theme: 'Modern', q: 'Led to English Education in India:', statements: ['1. Charter Act 1813', '2. General Committee of Public Instruction 1823', '3. Orientalist-Anglicist Controversy'], options: { a: '1 and 2 only', b: '2 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'd' },
+      { id: '2018-14', year: 2018, theme: 'Modern', q: 'Colonial educational institutions pairs:', statements: ['1. Sanskrit College Benaras: William Jones', '2. Calcutta Madrasa: Warren Hastings', '3. Fort William College: Arthur Wellesley'], options: { a: '1 and 2 only', b: '2 only', c: '1 and 3 only', d: '3 only' }, answer: 'b' },
+
+      // --- 2017 ---
+      { id: '2017-1', year: 2017, theme: 'Ancient', q: 'Difference between Rigvedic Aryans and Indus Valley people:', statements: ['1. Coat of mail and helmet in Rigveda.', '2. IVC knew only copper and iron.', '3. Rigvedic Aryans domesticated horse.'], options: { a: '1 only', b: '2 and 3 only', c: '1 and 3 only', d: '1, 2 and 3' }, answer: 'c' },
+      { id: '2017-2', year: 2017, theme: 'Medieval', q: 'Important seaport in Kakatiya kingdom:', statements: [], options: { a: 'Kakinada', b: 'Motupalli', c: 'Machilipatnam', d: 'Nelluru' }, answer: 'b' },
+      { id: '2017-3', year: 2017, theme: 'Art & Culture', q: 'Religious history statements:', statements: ['1. Sautrantika and Sammitiya were Jain sects.', '2. Sarvastivadin held constituents existed in latent form.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+      { id: '2017-4', year: 2017, theme: 'Art & Culture', q: 'Painting of Bodhisattva Padmapani is at:', statements: [], options: { a: 'Ajanta', b: 'Badami', c: 'Bagh', d: 'Ellora' }, answer: 'a' },
+      { id: '2017-5', year: 2017, theme: 'Modern', q: 'Associated with Ryotwari Settlement:', statements: ['1. Lord Cornwallis', '2. Alexander Read', '3. Thomas Munro'], options: { a: '1 only', b: '1 and 3 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'c' },
+      { id: '2017-6', year: 2017, theme: 'Modern', q: 'Pairs:', statements: ['1. Radhakanta Deb: British Indian Association', '2. Gazulu Lakshminarasu Chetty: Madras Mahajana Sabha', '3. Surendranath Banerjee: Indian Association'], options: { a: '1 only', b: '1 and 3 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2017-7', year: 2017, theme: 'Modern', q: 'Labour movement statements:', statements: ['1. Factories Act 1881 fixed wages & unions.', '2. N.M. Lokhande pioneer in labour movement.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+      { id: '2017-8', year: 2017, theme: 'Modern', q: 'Trade Disputes Act of 1929 provided for:', statements: [], options: { a: 'Worker participation', b: 'Arbitrary powers', c: 'British Court intervention', d: 'System of tribunals and ban on strikes' }, answer: 'd' },
+      { id: '2017-9', year: 2017, theme: 'Modern', q: 'Principle of Dyarchy refers to:', statements: [], options: { a: 'Bicameral legislature', b: 'Double govt Centre/State', c: 'Rulers in London & Delhi', d: 'Provincial subjects divided into two categories' }, answer: 'd' },
+      { id: '2017-10', year: 2017, theme: 'Modern', q: 'Butler Committee (1927) object:', statements: [], options: { a: 'Centre-Province jurisdiction', b: 'Secretary of State powers', c: 'Press censorship', d: 'Relationship between GoI and Indian States' }, answer: 'd' },
+      { id: '2017-11', year: 2017, theme: 'Modern', q: 'Chronological order:', statements: ['1. RIN Mutiny', '2. Quit India Movement', '3. Second RTC'], options: { a: '1-2-3', b: '2-1-3', c: '3-2-1', d: '3-1-2' }, answer: 'c' },
+
+      // --- 2016 ---
+      { id: '2016-1', year: 2016, theme: 'Medieval', q: 'Terms pairs:', statements: ['1. Eripatti: Tank maintenance land', '2. Taniyurs: Brahmin donated villages', '3. Ghatikas: Temple colleges'], options: { a: '1 and 2', b: '3 only', c: '2 and 3', d: '1 and 3' }, answer: 'd' },
+      { id: '2016-2', year: 2016, theme: 'Ancient', q: 'Book with love story of Sunga dynasty founder\'s son:', statements: [], options: { a: 'Swapnavasavadatta', b: 'Malavikagnimitra', c: 'Meghadoota', d: 'Ratnavali' }, answer: 'b' },
+      { id: '2016-3', year: 2016, theme: 'Medieval', q: 'Banjaras during medieval period were generally:', statements: [], options: { a: 'agriculturists', b: 'warriors', c: 'weavers', d: 'traders' }, answer: 'd' },
+      { id: '2016-4', year: 2016, theme: 'Ancient', q: 'First deciphered Ashokan edicts:', statements: [], options: { a: 'Georg Bühler', b: 'James Prinsep', c: 'Max Müller', d: 'William Jones' }, answer: 'b' },
+      { id: '2016-5', year: 2016, theme: 'Art & Culture', q: 'Bodhisattva statements:', statements: ['1. Central to Hinayana.', '2. Compassionate on way to enlightenment.', '3. Delays salvation to help sentient beings.'], options: { a: '1 only', b: '2 and 3 only', c: '2 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2016-6', year: 2016, theme: 'Medieval', q: 'Term "Araghatta" refers to:', statements: [], options: { a: 'bonded labour', b: 'military land grants', c: 'waterwheel for irrigation', d: 'wasteland converted' }, answer: 'c' },
+      { id: '2016-7', year: 2016, theme: 'Art & Culture', q: 'Memorizing chronicles, dynastic histories & epics profession:', statements: [], options: { a: 'Shramana', b: 'Parivraajaka', c: 'Agrahaarika', d: 'Maagadha' }, answer: 'd' },
+      { id: '2016-8', year: 2016, theme: 'Modern', q: 'Satya Shodhak Samaj organised:', statements: [], options: { a: 'Tribal uplift in Bihar', b: 'Temple entry in Gujarat', c: 'Anti-caste movement in Maharashtra', d: 'Peasant movement in Punjab' }, answer: 'c' },
+      { id: '2016-9', year: 2016, theme: 'Modern', q: 'Keshab Chandra Sen associated with:', statements: ['1. Calcutta Unitarian Committee', '2. Tabernacle of New Dispensation', '3. Indian Reform Association'], options: { a: '1 and 3 only', b: '2 and 3 only', c: '3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2016-10', year: 2016, theme: 'Modern', q: 'Main reason for Surat Split (1907):', statements: [], options: { a: 'Communalism by Minto', b: 'Extremists\' lack of faith in Moderates\' negotiation', c: 'Muslim League', d: 'Aurobindo presidency' }, answer: 'b' },
+      { id: '2016-11', year: 2016, theme: 'Modern', q: 'Swadeshi & Boycott adopted first time during:', statements: [], options: { a: 'Agitation against Partition of Bengal', b: 'Home Rule Movement', c: 'Non-Cooperation', d: 'Simon Commission' }, answer: 'a' },
+      { id: '2016-12', year: 2016, theme: 'Modern', q: 'Montagu-Chelmsford Proposals related to:', statements: [], options: { a: 'Social reforms', b: 'Education reforms', c: 'Public administration', d: 'Constitutional reforms' }, answer: 'd' },
+      { id: '2016-13', year: 2016, theme: 'Modern', q: 'Sir Stafford Cripps plan envisaged after WWII:', statements: [], options: { a: 'Complete independence', b: 'Partition before independence', c: 'Republic with Commonwealth', d: 'Dominion status' }, answer: 'd' },
+
+      // --- 2015 ---
+      { id: '2015-1', year: 2015, theme: 'Ancient', q: 'Kingdoms associated with life of Buddha:', statements: ['1. Avanti', '2. Gandhara', '3. Kosala', '4. Magadha'], options: { a: '1, 2 and 3', b: '2 and 3 only', c: '1, 3 and 4', d: '3 and 4 only' }, answer: 'd' },
+      { id: '2015-2', year: 2015, theme: 'Medieval', q: 'Arrival of Babur into India:', statements: ['1. Gunpowder', '2. Arch and dome', '3. Timurid dynasty'], options: { a: '1 and 2 only', b: '3 only', c: '1 and 3', d: '2 and 3' }, answer: 'b', note: 'Source PDF note: statement formatting truncated in PDF.' },
+      { id: '2015-3', year: 2015, theme: 'Medieval', q: 'Founded new city on south bank of Krishna tributary as agent of deity:', statements: [], options: { a: 'Amoghavarsha I', b: 'Ballala II', c: 'Harihara I', d: 'Prataparudra I' }, answer: 'c' },
+      { id: '2015-4', year: 2015, theme: 'Art & Culture', q: 'Made earliest:', statements: [], options: { a: 'Lingaraja Temple', b: 'Rock-cut Elephant at Dhauli', c: 'Mahabalipuram monuments', d: 'Varaha Image at Udayagiri' }, answer: 'b' },
+      { id: '2015-5', year: 2015, theme: 'Medieval', q: 'Essential elements of feudal system:', statements: ['1. Strong centralized authority', '2. Land-based administrative structure', '3. Lord-vassal relationship'], options: { a: '1 and 2 only', b: '2 and 3 only', c: '3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2015-6', year: 2015, theme: 'Modern', q: 'Movement contributing to INC split (Moderates & Extremists):', statements: [], options: { a: 'Swadeshi Movement', b: 'Quit India Movement', c: 'Non-Cooperation Movement', d: 'Civil Disobedience Movement' }, answer: 'a' },
+      { id: '2015-7', year: 2015, theme: 'Modern', q: 'INC Presidents statements:', statements: ['1. First woman President was Sarojini Naidu.', '2. First Muslim President was Badruddin Tyabji.'], options: { a: '1 only', b: '2 only', c: 'Both 1 and 2', d: 'Neither 1 nor 2' }, answer: 'b' },
+      { id: '2015-8', year: 2015, theme: 'Modern', q: 'Economic critics of colonialism:', statements: ['1. Dadabhai Naoroji', '2. G. Subramania Iyer', '3. R. C. Dutt'], options: { a: '1 only', b: '1 and 2 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'd' },
+      { id: '2015-9', year: 2015, theme: 'Modern', q: 'Government of India Act 1919 clearly defined:', statements: [], options: { a: 'Separation of judiciary & legislature', b: 'Jurisdiction of central & provincial governments', c: 'Powers of SoS & Viceroy', d: 'None of the above' }, answer: 'b' },
+      { id: '2015-10', year: 2015, theme: 'Modern', q: 'Organised march on Tanjore coast to break Salt Law (April 1930):', statements: [], options: { a: 'V.O. Chidambaram Pillai', b: 'C. Rajagopalachari', c: 'K. Kamaraj', d: 'Annie Besant' }, answer: 'b' },
+      { id: '2015-11', year: 2015, theme: 'Modern', q: 'Rowlatt Satyagraha statements:', statements: ['1. Based on Sedition Committee.', '2. Gandhiji tried to use Home Rule League.', '3. Simon Commission coincided with Rowlatt.'], options: { a: '1 only', b: '1 and 2 only', c: '2 and 3 only', d: '1, 2 and 3' }, answer: 'b' },
+      { id: '2015-12', year: 2015, theme: 'Modern', q: 'Congress Socialist Party:', statements: ['1. Boycott of British goods & tax evasion.', '2. Dictatorship of proletariat.', '3. Separate electorate.'], options: { a: '1 and 2 only', b: '3 only', c: '1, 2 and 3', d: 'None of the above' }, answer: 'd' },
+      { id: '2015-13', year: 2015, theme: 'Modern', q: 'Cabinet Mission:', statements: ['1. Recommended federal government.', '2. Enlarged powers of Indian courts.', '3. More Indians in ICS.'], options: { a: '1 only', b: '2 and 3', c: '1 and 3', d: 'None of the above' }, answer: 'a' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'upsc_history_pyq_pwa_v1';
+    const defaultState = {
+      dark: false,
+      mode: 'practice',
+      filters: { year: 'ALL', theme: 'ALL', status: 'ALL' },
+      attempts: {},     // id -> { selected: 'a'|'b'|'c'|'d', correct: boolean, ts: number }
+      bookmarks: {},    // id -> true
+      notes: {},        // id -> string
+      mistakes: {},     // id -> true (wrong or needs review)
+      examHistory: [],  // array of test summaries
+      currentIndex: 0,
+      shuffledIds: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage save failed:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. PWA MANIFEST & SERVICE WORKER (Blob / Graceful file:// Fallback)
+    // =========================================================================
+    let deferredPrompt = null;
+
+    (function setupPWA() {
+      const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#4338ca"/><text x="64" y="78" font-family="Inter,Arial,sans-serif" font-size="44" font-weight="800" fill="#ffffff" text-anchor="middle">PYQ</text></svg>`);
+      const manifest = {
+        name: 'UPSC CSE History PYQs (2015–2026)',
+        short_name: 'History PYQs',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#f8f6f1',
+        theme_color: '#1e293b',
+        icons: [
+          { src: `data:image/svg+xml,${svgIcon}`, sizes: '128x128', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestURL = URL.createObjectURL(manifestBlob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBtn').classList.remove('hidden');
+      });
+
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        const swCode = `
+          const CACHE = 'upsc-history-pyq-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE).then((c) => c.addAll([self.registration.scope])));
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+                return res;
+              }).catch(() => cached))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
+    // =========================================================================
+    // 4. FILTERING & STATS
+    // =========================================================================
+    function getFilteredQuestions() {
+      let list = QUESTIONS.filter((q) => {
+        if (state.filters.year !== 'ALL' && String(q.year) !== state.filters.year) return false;
+        if (state.filters.theme !== 'ALL' && q.theme !== state.filters.theme) return false;
+        const att = state.attempts[q.id];
+        const bm = !!state.bookmarks[q.id];
+        const mk = !!state.mistakes[q.id];
+        if (state.filters.status === 'UNATTEMPTED' && att) return false;
+        if (state.filters.status === 'BOOKMARKED' && !bm) return false;
+        if (state.filters.status === 'INCORRECT' && !mk && !(att && !att.correct)) return false;
+        if (state.filters.status === 'CORRECT' && !(att && att.correct)) return false;
+        return true;
+      });
+
+      if (state.mode === 'mistakes') {
+        list = list.filter((q) => state.mistakes[q.id] || state.bookmarks[q.id]);
+      }
+
+      if (Array.isArray(state.shuffledIds)) {
+        const order = new Map(state.shuffledIds.map((id, idx) => [id, idx]));
+        list = [...list].sort((a, b) => (order.get(a.id) ?? 9999) - (order.get(b.id) ?? 9999));
+      }
+      return list;
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const attemptedIds = Object.keys(state.attempts);
+      const correctCount = attemptedIds.filter((id) => state.attempts[id].correct).length;
+      const accuracy = attemptedIds.length ? Math.round((correctCount / attemptedIds.length) * 100) : 0;
+      const bmCount = Object.values(state.bookmarks).filter(Boolean).length;
+      const mkCount = Object.values(state.mistakes).filter(Boolean).length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statAttempted').textContent = attemptedIds.length;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('statBookmarks').textContent = bmCount;
+      document.getElementById('statMistakes').textContent = mkCount;
+      document.getElementById('masterProgressBar').style.width = `${Math.round((attemptedIds.length / total) * 100)}%`;
+    }
+
+    // =========================================================================
+    // 5. RENDERING (Practice, Mistakes, Exam, Revision)
+    // =========================================================================
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      document.getElementById('themeIcon').textContent = state.dark ? '☀️' : '🌙';
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      const badge = document.getElementById('netBadge');
+      const text = document.getElementById('netText');
+      text.textContent = online ? 'Online' : 'Offline';
+      badge.className = online
+        ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+        : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+      badge.firstElementChild.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+    }
+
+    function renderModeTabs() {
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+          active
+            ? 'bg-indigo-700 text-white shadow-xs'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+        }`;
+      });
+      document.getElementById('viewPractice').classList.toggle('hidden', state.mode !== 'practice' && state.mode !== 'mistakes');
+      document.getElementById('viewExam').classList.toggle('hidden', state.mode !== 'exam');
+      document.getElementById('viewRevision').classList.toggle('hidden', state.mode !== 'revision');
+      document.getElementById('mistakeControls').classList.toggle('hidden', state.mode !== 'mistakes');
+    }
+
+    function renderPractice() {
+      const list = getFilteredQuestions();
+      document.getElementById('filterCount').textContent = `${list.length} Qs`;
+
+      const card = document.getElementById('questionCard');
+      const palette = document.getElementById('paletteGrid');
+
+      if (!list.length) {
+        card.innerHTML = `<div class="text-center py-10 space-y-2">
+          <p class="text-base font-semibold">No questions match this filter.</p>
+          <p class="text-sm text-slate-500">Try resetting Year, Theme, or Status filters.</p>
+        </div>`;
+        palette.innerHTML = '';
+        return;
+      }
+
+      if (state.currentIndex >= list.length) state.currentIndex = 0;
+      const q = list[state.currentIndex];
+      const att = state.attempts[q.id];
+      const isBm = !!state.bookmarks[q.id];
+      const note = state.notes[q.id] || '';
+
+      const optsHtml = ['a', 'b', 'c', 'd'].map((key) => {
+        let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 bg-slate-50/60 dark:bg-slate-800/40';
+        if (att) {
+          if (key === q.answer) {
+            cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100';
+          } else if (key === att.selected && !att.correct) {
+            cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100';
+          }
+        }
+        return `
+          <button type="button" data-opt="${key}" class="opt-btn w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${cls}">
+            <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-bold uppercase shrink-0 mt-0.5">${key}</span>
+            <span class="text-sm leading-relaxed">${escapeHtml(q.options[key])}</span>
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">UPSC ${q.year}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">${q.theme}</span>
+            ${q.note ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Source PDF note</span>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500 font-medium">${state.currentIndex + 1} / ${list.length}</span>
+            <button id="bookmarkToggle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${isBm ? 'bg-amber-100 border-amber-300 text-amber-900 dark:bg-amber-950 dark:border-amber-700 dark:text-amber-200' : 'border-slate-300 dark:border-slate-700'}">
+              ${isBm ? '★ Bookmarked' : '☆ Bookmark'}
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-5 space-y-4">
+          <p class="text-base sm:text-lg font-semibold leading-relaxed">${escapeHtml(q.q)}</p>
+          ${q.statements.length ? `
+            <ul class="space-y-1.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm">
+              ${q.statements.map((s) => `<li class="leading-relaxed">${escapeHtml(s)}</li>`).join('')}
+            </ul>
+          ` : ''}
+          <div class="space-y-2.5">${optsHtml}</div>
+        </div>
+
+        ${att ? `
+          <div class="mt-5 p-4 rounded-xl border ${att.correct ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900'}">
+            <div class="text-sm font-bold">
+              ${att.correct ? '✓ Correct' : '✗ Incorrect'} — Answer Key: (${q.answer.toUpperCase()}) ${escapeHtml(q.options[q.answer])}
+            </div>
+            ${q.note ? `<p class="text-xs text-amber-800 dark:text-amber-300 mt-1">${escapeHtml(q.note)}</p>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <label class="block text-xs font-semibold text-slate-500">Personal Study Note (saved offline)</label>
+          <textarea id="noteInput" rows="2" placeholder="Add revision hooks, emperor names, acts..." class="w-full p-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">${escapeHtml(note)}</textarea>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between gap-3">
+          <button id="prevBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 disabled:opacity-40" ${state.currentIndex === 0 ? 'disabled' : ''}>← Prev</button>
+          <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400">
+            <span>Keys: 1–4 / A–D</span> • <span>B bookmark</span> • <span>N next</span>
+          </div>
+          <button id="nextBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white disabled:opacity-40" ${state.currentIndex >= list.length - 1 ? 'disabled' : ''}>Next →</button>
+        </div>
+      `;
+
+      // Bind option clicks
+      card.querySelectorAll('.opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectPracticeAnswer(q, btn.dataset.opt));
+      });
+      document.getElementById('bookmarkToggle').addEventListener('click', () => {
+        state.bookmarks[q.id] = !state.bookmarks[q.id];
+        if (!state.bookmarks[q.id]) delete state.bookmarks[q.id];
+        saveState();
+        updateStats();
+        renderPractice();
+      });
+      document.getElementById('noteInput').addEventListener('input', (e) => {
+        state.notes[q.id] = e.target.value;
+        saveState();
+      });
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        state.currentIndex = Math.max(0, state.currentIndex - 1);
+        saveState();
+        renderPractice();
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        state.currentIndex = Math.min(list.length - 1, state.currentIndex + 1);
+        saveState();
+        renderPractice();
+      });
+
+      // Palette
+      palette.innerHTML = list.map((item, idx) => {
+        const a = state.attempts[item.id];
+        const b = !!state.bookmarks[item.id];
+        let bg = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+        if (idx === state.currentIndex) bg = 'bg-indigo-600 text-white ring-2 ring-indigo-300';
+        else if (a && a.correct) bg = 'bg-emerald-500 text-white';
+        else if (a && !a.correct) bg = 'bg-rose-500 text-white';
+        else if (b) bg = 'bg-amber-400 text-slate-950';
+        return `<button type="button" data-idx="${idx}" class="h-7 rounded-md text-[11px] font-bold ${bg}">${idx + 1}</button>`;
+      }).join('');
+      palette.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = Number(btn.dataset.idx);
+          saveState();
+          renderPractice();
+        });
+      });
+    }
+
+    function selectPracticeAnswer(q, opt) {
+      const correct = opt === q.answer;
+      state.attempts[q.id] = { selected: opt, correct, ts: Date.now() };
+      if (!correct) state.mistakes[q.id] = true;
+      saveState();
+      updateStats();
+      renderPractice();
+    }
+
+    // =========================================================================
+    // 6. PRELIMS EXAM SIMULATION
+    // =========================================================================
+    let examSession = null;
+
+    function renderExamHistory() {
+      const box = document.getElementById('examHistoryList');
+      if (!state.examHistory.length) {
+        box.innerHTML = `<p class="text-slate-500">No completed simulations yet.</p>`;
+        return;
+      }
+      box.innerHTML = state.examHistory.slice(0, 6).map((h) => `
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+          <span>${new Date(h.date).toLocaleDateString()} • ${h.total} Qs</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Score: ${h.score.toFixed(2)} (${h.accuracy}%)</span>
+        </div>
+      `).join('');
+    }
+
+    function startExam() {
+      const filtered = [...getFilteredQuestions()].sort(() => Math.random() - 0.5);
+      const countVal = document.getElementById('examCount').value;
+      const questions = countVal === 'ALL' ? filtered : filtered.slice(0, Number(countVal));
+      if (!questions.length) return;
+
+      const minutes = Math.max(1, Number(document.getElementById('examMinutes').value) || 30);
+      const negMarking = document.getElementById('examNegMarking').checked;
+
+      examSession = {
+        questions,
+        index: 0,
+        answers: {},
+        flagged: {},
+        negMarking,
+        secondsLeft: minutes * 60,
+        timerId: null
+      };
+
+      document.getElementById('examSetup').classList.add('hidden');
+      document.getElementById('examReport').classList.add('hidden');
+      document.getElementById('examRunner').classList.remove('hidden');
+
+      examSession.timerId = setInterval(() => {
+        examSession.secondsLeft--;
+        const m = String(Math.floor(examSession.secondsLeft / 60)).padStart(2, '0');
+        const s = String(examSession.secondsLeft % 60).padStart(2, '0');
+        document.getElementById('examTimer').textContent = `${m}:${s}`;
+        if (examSession.secondsLeft <= 0) submitExam();
+      }, 1000);
+
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const q = examSession.questions[examSession.index];
+      const chosen = examSession.answers[q.id];
+      const isFlag = !!examSession.flagged[q.id];
+
+      document.getElementById('examQuestionCard').innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Q${examSession.index + 1} of ${examSession.questions.length} • ${q.year} • ${q.theme}</span>
+          <button id="flagExamBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${isFlag ? 'bg-amber-100 border-amber-300 text-amber-900' : 'border-slate-300 dark:border-slate-700'}">
+            ${isFlag ? '⚑ Flagged' : '⚐ Flag'}
+          </button>
+        </div>
+        <p class="mt-4 text-base font-semibold leading-relaxed">${escapeHtml(q.q)}</p>
+        ${q.statements.length ? `<ul class="mt-3 space-y-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-sm">${q.statements.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+        <div class="mt-4 space-y-2">
+          ${['a', 'b', 'c', 'd'].map((k) => `
+            <button type="button" data-ek="${k}" class="exam-opt w-full text-left p-3 rounded-xl border text-sm flex items-start gap-3 ${chosen === k ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50' : 'border-slate-200 dark:border-slate-700'}">
+              <span class="font-bold uppercase">${k})</span>
+              <span>${escapeHtml(q.options[k])}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="mt-5 flex justify-between">
+          <button id="examPrev" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700" ${examSession.index === 0 ? 'disabled' : ''}>← Prev</button>
+          <button id="examNext" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-700 text-white" ${examSession.index >= examSession.questions.length - 1 ? 'disabled' : ''}>Next →</button>
+        </div>
+      `;
+
+      document.querySelectorAll('.exam-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          examSession.answers[q.id] = btn.dataset.ek;
+          renderExamQuestion();
+        });
+      });
+      document.getElementById('flagExamBtn').addEventListener('click', () => {
+        examSession.flagged[q.id] = !examSession.flagged[q.id];
+        renderExamQuestion();
+      });
+      document.getElementById('examPrev').addEventListener('click', () => { examSession.index--; renderExamQuestion(); });
+      document.getElementById('examNext').addEventListener('click', () => { examSession.index++; renderExamQuestion(); });
+
+      document.getElementById('examPalette').innerHTML = examSession.questions.map((item, idx) => {
+        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+        if (idx === examSession.index) cls = 'bg-indigo-600 text-white';
+        else if (examSession.flagged[item.id]) cls = 'bg-amber-400 text-slate-950';
+        else if (examSession.answers[item.id]) cls = 'bg-emerald-600 text-white';
+        return `<button type="button" data-ei="${idx}" class="h-7 rounded text-xs font-bold ${cls}">${idx + 1}</button>`;
+      }).join('');
+      document.querySelectorAll('#examPalette button').forEach((b) => {
+        b.addEventListener('click', () => { examSession.index = Number(b.dataset.ei); renderExamQuestion(); });
+      });
+    }
+
+    function submitExam() {
+      if (!examSession) return;
+      clearInterval(examSession.timerId);
+
+      let correct = 0, wrong = 0, unattempted = 0;
+      const byYear = {};
+
+      examSession.questions.forEach((q) => {
+        const ans = examSession.answers[q.id];
+        byYear[q.year] = byYear[q.year] || { total: 0, correct: 0 };
+        byYear[q.year].total++;
+
+        if (!ans) {
+          unattempted++;
+        } else if (ans === q.answer) {
+          correct++;
+          byYear[q.year].correct++;
+          state.attempts[q.id] = { selected: ans, correct: true, ts: Date.now() };
+        } else {
+          wrong++;
+          state.mistakes[q.id] = true;
+          state.attempts[q.id] = { selected: ans, correct: false, ts: Date.now() };
+        }
+      });
+
+      const score = correct * 2 - (examSession.negMarking ? wrong * 0.66 : 0);
+      const attempted = correct + wrong;
+      const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+
+      state.examHistory.unshift({
+        date: Date.now(),
+        total: examSession.questions.length,
+        correct,
+        wrong,
+        unattempted,
+        score,
+        accuracy
+      });
+      saveState();
+      updateStats();
+      renderExamHistory();
+
+      document.getElementById('examRunner').classList.add('hidden');
+      const report = document.getElementById('examReport');
+      report.classList.remove('hidden');
+      report.innerHTML = `
+        <h2 class="text-xl font-bold">Simulation Summary</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-xs text-slate-500">Score</div><div class="text-2xl font-bold text-indigo-600">${score.toFixed(2)}</div></div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-xs text-slate-500">Correct</div><div class="text-2xl font-bold text-emerald-600">${correct}</div></div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-xs text-slate-500">Incorrect</div><div class="text-2xl font-bold text-rose-600">${wrong}</div></div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-xs text-slate-500">Accuracy</div><div class="text-2xl font-bold">${accuracy}%</div></div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold mb-2">Year-wise Breakdown</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            ${Object.entries(byYear).sort((a, b) => b[0] - a[0]).map(([yr, d]) => `
+              <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between">
+                <span class="font-bold">${yr}</span>
+                <span>${d.correct}/${d.total}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <button id="backExamSetupBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-700 text-white">Back to Setup</button>
+      `;
+      document.getElementById('backExamSetupBtn').addEventListener('click', () => {
+        report.classList.add('hidden');
+        document.getElementById('examSetup').classList.remove('hidden');
+      });
+      examSession = null;
+    }
+
+    // =========================================================================
+    // 7. REVISION SHEET
+    // =========================================================================
+    let showRevisionAnswers = true;
+    function renderRevision() {
+      const term = (document.getElementById('revisionSearch').value || '').trim().toLowerCase();
+      const list = getFilteredQuestions().filter((q) => {
+        if (!term) return true;
+        const hay = `${q.q} ${q.statements.join(' ')} ${Object.values(q.options).join(' ')} ${state.notes[q.id] || ''}`.toLowerCase();
+        return hay.includes(term);
+      });
+
+      document.getElementById('revisionList').innerHTML = list.map((q) => `
+        <article class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-bold text-indigo-600 dark:text-indigo-400">UPSC ${q.year}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${q.theme}</span>
+          </div>
+          <p class="text-sm font-semibold">${escapeHtml(q.q)}</p>
+          ${q.statements.length ? `<ul class="text-xs text-slate-600 dark:text-slate-400 space-y-0.5 pl-3">${q.statements.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+          ${showRevisionAnswers ? `
+            <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-1">
+              Answer: (${q.answer.toUpperCase()}) ${escapeHtml(q.options[q.answer])}
+            </div>
+          ` : ''}
+          ${state.notes[q.id] ? `<div class="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-lg">Note: ${escapeHtml(state.notes[q.id])}</div>` : ''}
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. BACKUP / RESTORE & EVENTS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function initFilters() {
+      const years = [...new Set(QUESTIONS.map((q) => q.year))].sort((a, b) => b - a);
+      const sel = document.getElementById('yearFilter');
+      years.forEach((y) => {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = `UPSC ${y}`;
+        sel.appendChild(opt);
+      });
+      sel.value = state.filters.year;
+      document.getElementById('themeFilter').value = state.filters.theme;
+      document.getElementById('statusFilter').value = state.filters.status;
+    }
+
+    function renderAll() {
+      renderModeTabs();
+      updateStats();
+      if (state.mode === 'practice' || state.mode === 'mistakes') renderPractice();
+      if (state.mode === 'exam') renderExamHistory();
+      if (state.mode === 'revision') renderRevision();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker registration failed:', err));
+      }
+      applyTheme();
+      updateNetworkBadge();
+      initFilters();
+      renderAll();
+
+      window.addEventListener('online', updateNetworkBadge);
+      window.addEventListener('offline', updateNetworkBadge);
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        state.dark = !state.dark;
+        saveState();
+        applyTheme();
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          state.currentIndex = 0;
+          saveState();
+          renderAll();
+        });
+      });
+
+      ['yearFilter', 'themeFilter', 'statusFilter'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const key = id.replace('Filter', '');
+          state.filters[key] = e.target.value;
+          state.currentIndex = 0;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        state.shuffledIds = QUESTIONS.map((q) => q.id).sort(() => Math.random() - 0.5);
+        state.currentIndex = 0;
+        saveState();
+        renderPractice();
+      });
+
+      document.getElementById('clearMasteredBtn').addEventListener('click', () => {
+        Object.keys(state.mistakes).forEach((id) => {
+          if (state.attempts[id] && state.attempts[id].correct) delete state.mistakes[id];
+        });
+        saveState();
+        updateStats();
+        renderPractice();
+      });
+
+      // Install button
+      document.getElementById('installBtn').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          document.getElementById('guideModal').classList.remove('hidden');
+        }
+      });
+
+      // Modals
+      document.getElementById('guideBtn').addEventListener('click', () => document.getElementById('guideModal').classList.remove('hidden'));
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
+        document.getElementById('backupStatus').textContent = '';
+        document.getElementById('backupModal').classList.remove('hidden');
+      });
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `upsc-history-pyq-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('backupJsonArea').value = String(reader.result || '');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('applyJsonTextBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('backupJsonArea').value);
+          state = { ...structuredClone(defaultState), ...parsed };
+          saveState();
+          applyTheme();
+          renderAll();
+          document.getElementById('backupStatus').textContent = 'Restored successfully!';
+        } catch {
+          document.getElementById('backupStatus').textContent = 'Invalid JSON.';
+        }
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        state = structuredClone(defaultState);
+        saveState();
+        applyTheme();
+        renderAll();
+        document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
+        document.getElementById('backupStatus').textContent = 'All progress cleared.';
+      });
+
+      // Exam controls
+      document.getElementById('startExamBtn').addEventListener('click', startExam);
+      document.getElementById('submitExamBtn').addEventListener('click', submitExam);
+
+      // Revision controls
+      document.getElementById('revisionSearch').addEventListener('input', renderRevision);
+      document.getElementById('toggleAllAnswersBtn').addEventListener('click', () => {
+        showRevisionAnswers = !showRevisionAnswers;
+        renderRevision();
+      });
+
+      // Keyboard shortcuts (Practice mode)
+      window.addEventListener('keydown', (e) => {
+        if (state.mode !== 'practice' && state.mode !== 'mistakes') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        const list = getFilteredQuestions();
+        const q = list[state.currentIndex];
+        if (!q) return;
+
+        const key = e.key.toLowerCase();
+        const map = { '1': 'a', '2': 'b', '3': 'c', '4': 'd', 'a': 'a', 'b': 'b', 'c': 'c', 'd': 'd' };
+        if (map[key] && key !== 'b') {
+          selectPracticeAnswer(q, map[key]);
+        } else if (key === 'b') {
+          state.bookmarks[q.id] = !state.bookmarks[q.id];
+          if (!state.bookmarks[q.id]) delete state.bookmarks[q.id];
+          saveState();
+          updateStats();
+          renderPractice();
+        } else if (key === 'n' || key === 'enter') {
+          if (state.currentIndex < list.length - 1) {
+            state.currentIndex++;
+            saveState();
+            renderPractice();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
